@@ -132,7 +132,7 @@
     .section-heading p { max-width: 380px; margin: 0; font-weight: 700; }
     #games { background: var(--purple); border-block: var(--line); }
     #games .eyebrow { background: var(--yellow); }
-    .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .game-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .game-card {
       display: flex; flex-direction: column; min-width: 0; padding: 17px;
       border: var(--line); background: var(--paper); box-shadow: var(--shadow);
@@ -195,8 +195,6 @@
     .game-stage { display: grid; min-height: 210px; place-items: center; padding: 15px; border: var(--line); background: white; text-align: center; }
     .game-stage-content { width: 100%; }
     .game-message { min-height: 28px; margin: 0 0 13px !important; font-weight: 900; }
-    .runaway-zone { position: relative; display: grid; min-height: 115px; place-items: center; border: 2px dashed #777; overflow: hidden; }
-    #runawayBtn { position: absolute; }
     .khodam-result { margin: 9px 0; font-size: 1.3rem; font-weight: 1000; }
     .flappy-canvas { display: block; width: min(100%, 400px); height: auto; margin: auto; border: var(--line); background: #b7f4e8; touch-action: manipulation; }
     .hold-track { height: 24px; margin: 16px 0; border: 2px solid var(--ink); background: white; }
@@ -297,12 +295,6 @@
           <p>Gratis, nggak perlu install. Tapi soal menang, itu urusan kamu.</p>
         </div>
         <div class="game-grid">
-          <article class="game-card" data-game="kabur">
-            <div class="game-art" aria-hidden="true">🏃💨</div>
-            <div class="card-meta"><span class="badge hot">Lagi rame</span><span class="rating">⭐ 4.9</span></div>
-            <h3>Tombol Kabur</h3><p>Tangkap tombolnya. Kalau bisa, ya.</p>
-            <button class="btn btn-purple play-game">Main Sekarang <span aria-hidden="true">→</span></button>
-          </article>
           <article class="game-card" data-game="khodam">
             <div class="game-art" aria-hidden="true">🔮🦎</div>
             <div class="card-meta"><span class="badge new">Receh abis</span><span class="rating">⭐ 4.7</span></div>
@@ -393,10 +385,6 @@
       function openGame(key) {
         cleanupGame();
         const games = {
-          kabur: {
-            title: "🏃 Tombol Kabur",
-            html: `<p class="game-message">Tangkap tombolnya 3 kali! Dia pindah setiap berhasil kamu klik.</p><div class="game-stage"><div class="runaway-zone" id="runawayZone"><button class="btn btn-red" id="runawayBtn">Tangkap aku!</button></div></div>`
-          },
           khodam: {
             title: "🔮 Cek Khodam Receh",
             html: `<p>Masukkan nama, lalu temukan penjaga spiritual recehmu.</p><label for="khodamName">Nama kamu</label><input id="khodamName" maxlength="40" placeholder="Ketik nama..." autocomplete="name"><button class="btn btn-purple" id="checkKhodam" style="width:100%;margin-top:12px">Cek khodam ✨</button><div class="game-stage" style="margin-top:15px"><div><p class="khodam-result" id="khodamResult">Khodammu menunggu...</p><span id="khodamDetail">Jangan bikin dia menunggu, ya.</span></div></div>`
@@ -415,32 +403,9 @@
         $("#gameTitle").textContent = game.title;
         gameBody.innerHTML = game.html;
         gameDialog.showModal();
-        if (key === "kabur") startRunaway();
         if (key === "khodam") startKhodam();
         if (key === "flappy") startFlappy();
         if (key === "tahan") startHold();
-      }
-
-      function startRunaway() {
-        const zone = $("#runawayZone");
-        const button = $("#runawayBtn");
-        const message = $(".game-message", gameBody);
-        let wins = 0;
-        const escape = () => {
-          const maxX = Math.max(0, zone.clientWidth - button.offsetWidth - 8);
-          const maxY = Math.max(0, zone.clientHeight - button.offsetHeight - 8);
-          button.style.left = `${Math.floor(Math.random() * maxX)}px`;
-          button.style.top = `${Math.floor(Math.random() * maxY)}px`;
-          button.style.transform = "none";
-        };
-        const catchButton = () => {
-          wins += 1;
-          message.textContent = wins >= 3 ? "🏆 Kamu menang! (Atau tombolnya kasihan.)" : `Ketangkep! ${3 - wins} kali lagi buat menang.`;
-          if (wins >= 3) button.disabled = true;
-          else escape();
-        };
-        button.addEventListener("click", catchButton);
-        cleanupGame = () => button.removeEventListener("click", catchButton);
       }
 
       function startKhodam() {
