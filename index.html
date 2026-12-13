@@ -195,6 +195,44 @@
     .game-stage { display: grid; min-height: 210px; place-items: center; padding: 15px; border: var(--line); background: white; text-align: center; }
     .game-stage-content { width: 100%; }
     .game-message { min-height: 28px; margin: 0 0 13px !important; font-weight: 900; }
+    .queue-game {
+      --queue-cream: #fff0d6; --queue-orange: #f08a32; --queue-brick: #b84332;
+      padding: 12px; border: 3px solid var(--ink); background: var(--queue-cream); text-align: center;
+    }
+    .queue-game-top, .queue-stats, .queue-result-actions { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+    .queue-game-top { margin-bottom: 12px; font-size: .85rem; font-weight: 1000; }
+    .queue-game-top > div { display: flex; align-items: center; gap: 8px; }
+    .queue-mute { width: 38px; height: 36px; border: 2px solid var(--ink); background: white; cursor: pointer; }
+    .queue-status { min-height: 39px; display: grid; place-items: center; padding: 6px; border: 2px solid var(--ink); background: #d7f0bb; font-size: .88rem; font-weight: 1000; }
+    .queue-status.is-warning { background: var(--yellow); animation: guardShake .12s infinite alternate; }
+    .queue-status.is-looking { background: #ffc2a8; }
+    .queue-caught-pop { margin: 8px 0 !important; padding: 8px; border: 2px solid var(--ink); background: #ffc2a8; box-shadow: 3px 3px 0 var(--ink); font-weight: 1000; animation: queueShake .25s; }
+    .guard-stage { position: relative; display: grid; min-height: 82px; place-items: center; margin: 9px 0; border: 2px dashed var(--queue-brick); background: #ffe2ae; }
+    .guard-face { display: block; font-size: 2.7rem; line-height: 1.1; }
+    .guard-cue { position: absolute; top: 2px; right: 12%; color: var(--queue-brick); font-size: 1.6rem; font-weight: 1000; }
+    .guard-caption { font-size: .75rem; font-weight: 900; }
+    .guard-stage.is-looking .guard-face { animation: guardTurn .32s ease-in-out infinite alternate; }
+    .queue-lane { padding: 10px 5px; border: 3px solid var(--ink); background: #fffaf0; }
+    .queue-people { display: flex; justify-content: center; align-items: center; gap: clamp(1px, 1vw, 8px); min-height: 42px; white-space: nowrap; }
+    .queue-person { display: grid; min-width: 0; place-items: center; font-size: clamp(.85rem, 5vw, 1.65rem); line-height: 1.2; transition: transform .24s; }
+    .queue-person.is-player { padding: 2px 4px; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); }
+    .queue-stats { justify-content: space-between; margin: 9px 0; font-size: .77rem; font-weight: 900; }
+    .queue-advance { width: 100%; min-height: 67px; border-color: var(--ink); background: var(--queue-orange); box-shadow: 5px 5px 0 var(--ink); font-size: clamp(1.3rem, 6vw, 1.8rem); touch-action: manipulation; }
+    .queue-advance:active { background: var(--queue-brick); color: white; }
+    .queue-message { min-height: 36px; margin: 11px 0 5px !important; font-size: .88rem; font-weight: 900; }
+    .queue-best { margin: 8px 0 0 !important; font-size: .75rem; font-weight: 900; }
+    .queue-result { margin-top: 12px; padding: 12px 8px; border: 2px solid var(--ink); background: white; }
+    .queue-result h3 { margin: 0 0 7px; font-size: 1.35rem; }
+    .queue-result p { margin: 4px 0 !important; }
+    .queue-result-actions { margin-top: 11px; }
+    .queue-result-actions .btn { flex: 1; min-height: 43px; padding: 8px 6px; font-size: .8rem; }
+    .queue-game.is-caught { animation: queueShake .32s; }
+    @keyframes guardShake { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+    @keyframes guardTurn { from { transform: rotate(-12deg) scale(1); } to { transform: rotate(12deg) scale(1.08); } }
+    @keyframes queueShake {
+      20% { transform: translateX(-6px); } 40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); } 80% { transform: translateX(4px); }
+    }
     .khodam-result { margin: 9px 0; font-size: 1.3rem; font-weight: 1000; }
     .flappy-canvas { display: block; width: min(100%, 400px); height: auto; margin: auto; border: var(--line); background: #b7f4e8; touch-action: manipulation; }
     .hold-track { height: 24px; margin: 16px 0; border: 2px solid var(--ink); background: white; }
@@ -235,6 +273,11 @@
       .game-card p { font-size: .82rem; }
       .badge { font-size: .6rem; padding: 2px 5px; }
       .rating { font-size: .68rem; }
+      .queue-game { padding: 9px; }
+      .queue-game-top { font-size: .75rem; }
+      .queue-stats { font-size: .7rem; }
+      .queue-result-actions { flex-direction: column; }
+      .queue-result-actions .btn { width: 100%; }
       .score-panel { grid-template-columns: 1fr; gap: 25px; }
       .idea-box { align-items: flex-start; flex-direction: column; }
       .about-inner { align-items: flex-start; flex-direction: column; }
@@ -307,6 +350,12 @@
             <h3>Flappy Sendal</h3><p>Terbangkan sendalmu melewati rintangan.</p>
             <button class="btn btn-purple play-game">Main Sekarang <span aria-hidden="true">→</span></button>
           </article>
+          <article class="game-card" data-game="antri">
+            <div class="game-art" aria-hidden="true">🧍‍♀️👩🏻‍🦳</div>
+            <div class="card-meta"><span class="badge new">Baru</span><span class="rating">⭐ 4.9</span></div>
+            <h3>Antri Sembako</h3><p>Serobot antrean saat ibu-ibu nggak melihat. Jangan sampai ketahuan!</p>
+            <button class="btn btn-purple play-game">Main Sekarang <span aria-hidden="true">→</span></button>
+          </article>
           <article class="game-card" data-game="tahan">
             <div class="game-art" aria-hidden="true">⏱️😵</div>
             <div class="card-meta"><span class="badge new">Uji fokus</span><span class="rating">⭐ 4.6</span></div>
@@ -368,6 +417,27 @@
     (() => {
       const $ = (selector, root = document) => root.querySelector(selector);
       const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const CONFIG = {
+        timeLimitSeconds: 60,
+        pointsPerRemainingSecond: 100,
+        cleanRunBonus: 500,
+        catchesToLose: 3,
+        retreatPositions: 3,
+        storageKey: "lucky-arcade-antri-sembako-best",
+        people: ["🧍‍♀️", "👵", "🧕", "🧔", "🧍", "👩"],
+        quotes: [
+          "Heh! Antri yang bener dong, Dek!",
+          "Mau sembako apa mau ditegur, nih?",
+          "Dari tadi Ibu lihat, lho!",
+          "Waduh, ketahuan sama pengawas antrean!",
+          "Sabar, Nak. Berasnya nggak lari ke mana-mana!"
+        ],
+        levels: [
+          { queueLength: 5, safeMs: [1000, 1900], warningMs: [400, 800], lookingMs: [600, 1200] },
+          { queueLength: 7, safeMs: [850, 1600], warningMs: [380, 700], lookingMs: [550, 1000] },
+          { queueLength: 9, safeMs: [700, 1300], warningMs: [350, 650], lookingMs: [500, 900] }
+        ]
+      };
       const gameDialog = $("#gameDialog");
       const ideaDialog = $("#ideaDialog");
       const gameBody = $("#gameBody");
@@ -393,6 +463,10 @@
             title: "🩴 Flappy Sendal",
             html: `<p class="game-message">Tap, klik, atau tekan spasi buat terbang. Hindari tiang!</p><div class="game-stage"><div class="game-stage-content"><canvas class="flappy-canvas" id="flappyCanvas" width="400" height="250" aria-label="Area permainan Flappy Sendal"></canvas><p class="game-message" id="flappyMessage">Tekan / tap untuk mulai!</p></div></div>`
           },
+          antri: {
+            title: "🛒 Antri Sembako",
+            html: `<section class="queue-game" id="queueGame"><div class="queue-game-top"><div><strong id="queueLevel">LEVEL 1/3</strong></div><div><span>⏱️ <span id="queueClock">60,0 dtk</span></span><button class="queue-mute" id="queueMute" type="button" aria-label="Matikan suara" aria-pressed="false">🔊</button></div></div><div class="queue-status is-safe" id="queueStatus" role="status" aria-live="polite">👩🏻‍🦳 Lagi ngobrol — aman untuk serobot!</div><div class="guard-stage" id="guardStage"><span class="guard-face" id="guardFace" aria-hidden="true">👩🏻‍🦳</span><span class="guard-cue" id="guardCue" aria-hidden="true"></span><span class="guard-caption" id="guardCaption">Bu RT lagi asyik ngobrol...</span></div><p class="queue-caught-pop" id="queueCaughtPop" role="alert" hidden></p><div class="queue-lane" aria-label="Antrean sembako"><div class="queue-people" id="queuePeople"></div></div><div class="queue-stats"><span id="queueAhead">Ada 5 orang di depanmu</span><span id="queueCaught">Ketahuan: 0/3</span></div><button class="btn queue-advance" id="queueAdvance" type="button">⚡ SEROBOT!</button><p class="queue-message" id="queueMessage" aria-live="polite">Tap saat Ibu lagi ngobrol. Jangan waktu menoleh!</p><p class="queue-best" id="queueBest">Rekor pribadi: belum ada</p><div class="queue-result" id="queueResult" aria-live="polite" hidden><h3 id="queueRating"></h3><p id="queueSummary"></p><p id="queueBestResult"></p><div class="queue-result-actions"><button class="btn btn-purple" id="queueRestart" type="button">🔁 Main Lagi</button><button class="btn btn-light" id="queueShare" type="button">🔗 Bagikan Skor</button></div></div></section>`
+          },
           tahan: {
             title: "⏱️ Tes Kesabaran: Tahan 10 Detik",
             html: `<p class="game-message">Tekan dan tahan tombol selama 10 detik. Lepas sedikit aja, ulang dari nol!</p><div class="game-stage"><div class="game-stage-content"><strong id="holdLabel">Siap?</strong><div class="hold-track"><div class="hold-progress" id="holdProgress"></div></div><button class="btn hold-button" id="holdButton">TEKAN &amp; TAHAN</button></div></div>`
@@ -405,7 +479,311 @@
         gameDialog.showModal();
         if (key === "khodam") startKhodam();
         if (key === "flappy") startFlappy();
+        if (key === "antri") startQueueGame();
         if (key === "tahan") startHold();
+      }
+
+      function startQueueGame() {
+        const shell = $("#queueGame");
+        const advanceButton = $("#queueAdvance");
+        const result = $("#queueResult");
+        const scheduled = new Set();
+        let levelIndex = 0;
+        let ahead = CONFIG.levels[0].queueLength;
+        let caught = 0;
+        let phase = "safe";
+        let ended = false;
+        let active = true;
+        let cleaned = false;
+        let muted = false;
+        let startedAt = Date.now();
+        let finalElapsed;
+        let countdown;
+        let audioContext;
+        let storageAvailable = true;
+        let best = readBest();
+        const restart = () => {
+          cleanupGame();
+          startQueueGame();
+        };
+
+        function readBest() {
+          try {
+            const value = localStorage.getItem(CONFIG.storageKey);
+            if (!value) return null;
+            const record = JSON.parse(value);
+            return Number.isFinite(record.score) && Number.isFinite(record.time) ? record : null;
+          } catch (error) {
+            storageAvailable = false;
+            console.warn("Rekor Antri Sembako tidak bisa dibaca dari penyimpanan lokal.", error);
+            return null;
+          }
+        }
+
+        function storeBest(record) {
+          try {
+            localStorage.setItem(CONFIG.storageKey, JSON.stringify(record));
+            storageAvailable = true;
+            return true;
+          } catch (error) {
+            storageAvailable = false;
+            console.warn("Rekor Antri Sembako tidak bisa disimpan di browser ini.", error);
+            return false;
+          }
+        }
+
+        function updateBestLabel() {
+          $("#queueBest").textContent = storageAvailable
+            ? best ? `Rekor pribadi: ${best.score} poin · ${best.time.toFixed(1).replace(".", ",")} dtk` : "Rekor pribadi: belum ada"
+            : "Rekor lokal tidak tersedia di browser ini.";
+        }
+
+        function later(callback, delay) {
+          const id = setTimeout(() => {
+            scheduled.delete(id);
+            if (active && !ended) callback();
+          }, delay);
+          scheduled.add(id);
+          return id;
+        }
+
+        function clearScheduled() {
+          for (const id of scheduled) clearTimeout(id);
+          scheduled.clear();
+        }
+
+        function randomBetween([min, max]) {
+          return Math.floor(min + Math.random() * (max - min + 1));
+        }
+
+        function renderQueue() {
+          const people = $("#queuePeople");
+          people.replaceChildren();
+          const iconPool = CONFIG.people;
+          for (let index = 0; index < ahead; index++) {
+            const person = document.createElement("span");
+            person.className = "queue-person";
+            person.textContent = iconPool[(index + levelIndex * 2) % iconPool.length];
+            person.setAttribute("aria-label", "Orang di antrean");
+            people.append(person);
+          }
+          const player = document.createElement("span");
+          player.className = "queue-person is-player";
+          player.textContent = "🥸";
+          player.setAttribute("aria-label", "Kamu");
+          people.append(player);
+          $("#queueLevel").textContent = `LEVEL ${levelIndex + 1}/${CONFIG.levels.length}`;
+          $("#queueAhead").textContent = ahead ? `Ada ${ahead} orang di depanmu` : "Kamu di paling depan!";
+          $("#queueCaught").textContent = `Ketahuan: ${caught}/${CONFIG.catchesToLose}`;
+        }
+
+        function setPhase(nextPhase) {
+          phase = nextPhase;
+          const status = $("#queueStatus");
+          const stage = $("#guardStage");
+          const face = $("#guardFace");
+          const cue = $("#guardCue");
+          const caption = $("#guardCaption");
+          status.className = `queue-status is-${nextPhase}`;
+          stage.classList.toggle("is-looking", nextPhase === "looking");
+          stage.classList.toggle("is-warning", nextPhase === "warning");
+          if (nextPhase === "safe") {
+            status.textContent = "👩🏻‍🦳 Lagi ngobrol — aman untuk serobot!";
+            face.textContent = "👩🏻‍🦳";
+            cue.textContent = "";
+            caption.textContent = "Bu RT lagi asyik ngobrol...";
+          } else if (nextPhase === "warning") {
+            status.textContent = "❗ Awas! Ibu-ibu mau menoleh!";
+            face.textContent = "👩🏻‍🦳";
+            cue.textContent = "❗";
+            caption.textContent = "Ada yang mulai curiga...";
+          } else {
+            status.textContent = "👀 IBU-IBU MENENGOK! JANGAN SEROBOT!";
+            face.textContent = "👀";
+            cue.textContent = "🚨";
+            caption.textContent = "Tatapan pengawas antrean terkunci padamu!";
+          }
+        }
+
+        function startGuardCycle() {
+          if (!active || ended) return;
+          const timings = CONFIG.levels[levelIndex];
+          later(() => {
+            setPhase("warning");
+            later(() => {
+              setPhase("looking");
+              later(() => {
+                setPhase("safe");
+                startGuardCycle();
+              }, randomBetween(timings.lookingMs));
+            }, randomBetween(timings.warningMs));
+          }, randomBetween(timings.safeMs));
+        }
+
+        function playTone(kind) {
+          if (muted) return;
+          try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioContext ||= new AudioContextClass();
+            if (audioContext.state === "suspended") {
+              audioContext.resume().catch(error => console.warn("Audio game tidak bisa dimulai.", error));
+            }
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            const now = audioContext.currentTime;
+            const duration = kind === "buzz" ? 0.24 : 0.08;
+            oscillator.type = kind === "buzz" ? "sawtooth" : "sine";
+            oscillator.frequency.setValueAtTime(kind === "buzz" ? 170 : 620, now);
+            if (kind === "buzz") oscillator.frequency.exponentialRampToValueAtTime(75, now + duration);
+            gain.gain.setValueAtTime(kind === "buzz" ? 0.16 : 0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(now);
+            oscillator.stop(now + duration);
+          } catch (error) {
+            console.warn("Efek suara Antri Sembako tidak tersedia.", error);
+          }
+        }
+
+        function finishGame(won, lastMessage = "") {
+          if (ended) return;
+          ended = true;
+          clearInterval(countdown);
+          clearScheduled();
+          advanceButton.disabled = true;
+          const elapsed = finalElapsed = (Date.now() - startedAt) / 1000;
+          const remaining = Math.max(0, CONFIG.timeLimitSeconds - elapsed);
+          const score = Math.floor(remaining * CONFIG.pointsPerRemainingSecond) + (caught === 0 ? CONFIG.cleanRunBonus : 0);
+          const rating = caught > 0
+            ? "Hampir Ketahuan Terus"
+            : elapsed <= 15 ? "Sultan Serobot" : "Antrian Aman Sentosa";
+          $("#queueRating").textContent = won ? `🏆 ${rating}` : `😵 ${rating}`;
+          $("#queueSummary").textContent = `${lastMessage || (won ? "Berhasil sampai paling depan!" : "Tiga kali ketahuan, langsung disuruh antre dari awal.")} Waktu ${elapsed.toFixed(1).replace(".", ",")} detik · Skor ${score} poin${caught === 0 ? " (termasuk bonus bersih!)" : ""}.`;
+          const isBest = !best || score > best.score || (score === best.score && elapsed < best.time);
+          let saved = true;
+          if (isBest) {
+            const record = { score, time: elapsed, caught };
+            saved = storeBest(record);
+            if (saved) best = record;
+          }
+          $("#queueBestResult").textContent = isBest && saved
+            ? "🎉 Rekor pribadimu yang baru!"
+            : storageAvailable ? `Rekor terbaik: ${best ? `${best.score} poin` : "belum tersimpan"}.` : "Penyimpanan skor lokal tidak tersedia.";
+          updateBestLabel();
+          $("#queueMessage").textContent = won ? "Misi sembako berhasil. Gas pamer skor!" : lastMessage || "Waktu habis! Antrean masih panjang.";
+          result.hidden = false;
+        }
+
+        function advance() {
+          if (ended) return;
+          if (phase !== "safe") {
+            caught++;
+            ahead = Math.min(CONFIG.levels[levelIndex].queueLength, ahead + CONFIG.retreatPositions);
+            const quote = CONFIG.quotes[Math.floor(Math.random() * CONFIG.quotes.length)];
+            const caughtPop = $("#queueCaughtPop");
+            caughtPop.textContent = `🚨 ${quote}`;
+            caughtPop.hidden = false;
+            $("#queueMessage").textContent = `Ketahuan! Mundur ${CONFIG.retreatPositions} posisi.`;
+            later(() => { caughtPop.hidden = true; }, 1400);
+            $("#queueCaught").textContent = `Ketahuan: ${caught}/${CONFIG.catchesToLose}`;
+            renderQueue();
+            shell.classList.remove("is-caught");
+            void shell.offsetWidth;
+            shell.classList.add("is-caught");
+            playTone("buzz");
+            if (typeof navigator.vibrate === "function") {
+              try { navigator.vibrate([120, 50, 120]); }
+              catch (error) { console.warn("Getar tidak tersedia di perangkat ini.", error); }
+            }
+            if (caught >= CONFIG.catchesToLose) finishGame(false, quote);
+            return;
+          }
+
+          playTone("tap");
+          ahead--;
+          if (ahead <= 0) {
+            if (levelIndex === CONFIG.levels.length - 1) {
+              renderQueue();
+              finishGame(true);
+              return;
+            }
+            levelIndex++;
+            ahead = CONFIG.levels[levelIndex].queueLength;
+            clearScheduled();
+            setPhase("safe");
+            $("#queueMessage").textContent = `Level ${levelIndex + 1}! Antreannya makin panjang, Ibu makin galak.`;
+            renderQueue();
+            later(startGuardCycle, 700);
+            return;
+          }
+          renderQueue();
+          $("#queueMessage").textContent = "Maju satu langkah. Jangan lupa lihat pengawas!";
+        }
+
+        async function shareScore() {
+          const elapsed = finalElapsed ?? (Date.now() - startedAt) / 1000;
+          const text = `Aku nyerobot antrean sembako dalam ${elapsed.toFixed(1).replace(".", ",")} detik! Berani coba? ${window.location.href}`;
+          try {
+            if (!navigator.clipboard?.writeText) throw new Error("Clipboard API tidak tersedia.");
+            await navigator.clipboard.writeText(text);
+            showToast("Skor tersalin! Tinggal tempel ke chat 😎");
+          } catch (error) {
+            if (navigator.share) {
+              try { await navigator.share({ title: "Skor Antri Sembako", text }); }
+              catch (shareError) {
+                if (shareError.name !== "AbortError") {
+                  console.warn("Skor tidak bisa dibagikan.", shareError);
+                  showToast("Skor gagal dibagikan. Coba lagi, ya.");
+                }
+              }
+            } else {
+              console.warn("Skor tidak bisa disalin atau dibagikan.", error);
+              showToast("Browser ini belum mendukung salin atau bagikan skor.");
+            }
+          }
+        }
+
+        function toggleMute() {
+          muted = !muted;
+          const button = $("#queueMute");
+          button.textContent = muted ? "🔇" : "🔊";
+          button.setAttribute("aria-pressed", String(muted));
+          button.setAttribute("aria-label", muted ? "Nyalakan suara" : "Matikan suara");
+          if (!muted) playTone("tap");
+        }
+
+        result.hidden = true;
+        $("#queueCaughtPop").hidden = true;
+        advanceButton.disabled = false;
+        $("#queueClock").textContent = `${CONFIG.timeLimitSeconds.toFixed(1).replace(".", ",")} dtk`;
+        renderQueue();
+        updateBestLabel();
+        advanceButton.addEventListener("click", advance);
+        $("#queueMute").addEventListener("click", toggleMute);
+        $("#queueRestart").addEventListener("click", restart);
+        $("#queueShare").addEventListener("click", shareScore);
+        countdown = setInterval(() => {
+          const remaining = Math.max(0, CONFIG.timeLimitSeconds - (Date.now() - startedAt) / 1000);
+          $("#queueClock").textContent = `${remaining.toFixed(1).replace(".", ",")} dtk`;
+          if (remaining <= 0) finishGame(false, "Waktunya habis! Ibu-ibu masih lanjut ngobrol.");
+        }, 100);
+        startGuardCycle();
+        cleanupGame = () => {
+          if (cleaned) return;
+          cleaned = true;
+          active = false;
+          clearInterval(countdown);
+          clearScheduled();
+          advanceButton.removeEventListener("click", advance);
+          $("#queueMute").removeEventListener("click", toggleMute);
+          $("#queueRestart").removeEventListener("click", restart);
+          $("#queueShare").removeEventListener("click", shareScore);
+          if (audioContext && audioContext.state !== "closed") {
+            audioContext.close().catch(error => console.warn("Audio game gagal ditutup.", error));
+          }
+        };
       }
 
       function startKhodam() {
