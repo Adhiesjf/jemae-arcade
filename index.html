@@ -395,7 +395,7 @@
         const games = {
           kabur: {
             title: "🏃 Tombol Kabur",
-            html: `<p class="game-message">Tangkap tombolnya sebelum dia kabur lagi!</p><div class="game-stage"><div class="runaway-zone" id="runawayZone"><button class="btn btn-red" id="runawayBtn">Tangkap aku!</button></div></div>`
+            html: `<p class="game-message">Tangkap tombolnya 3 kali! Dia pindah setiap berhasil kamu klik.</p><div class="game-stage"><div class="runaway-zone" id="runawayZone"><button class="btn btn-red" id="runawayBtn">Tangkap aku!</button></div></div>`
           },
           khodam: {
             title: "🔮 Cek Khodam Receh",
@@ -433,15 +433,14 @@
           button.style.top = `${Math.floor(Math.random() * maxY)}px`;
           button.style.transform = "none";
         };
-        const dodge = () => { escape(); message.textContent = "Wkwk, meleset! Coba lagi!"; };
-        button.addEventListener("pointerenter", dodge);
-        button.addEventListener("click", () => {
+        const catchButton = () => {
           wins += 1;
           message.textContent = wins >= 3 ? "🏆 Kamu menang! (Atau tombolnya kasihan.)" : `Ketangkep! ${3 - wins} kali lagi buat menang.`;
           if (wins >= 3) button.disabled = true;
           else escape();
-        });
-        cleanupGame = () => button.removeEventListener("pointerenter", dodge);
+        };
+        button.addEventListener("click", catchButton);
+        cleanupGame = () => button.removeEventListener("click", catchButton);
       }
 
       function startKhodam() {
