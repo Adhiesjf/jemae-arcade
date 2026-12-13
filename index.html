@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8e7">
+  <meta name="description" content="Game gabut dan kocak buatan Jemae. Main langsung di browser!">
+  <title>JEMAE ARCADE — Game Gabut &amp; Kocak</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17151c;
+      --purple: #7c5dfa;
+      --yellow: #ffd43b;
+      --cream: #fff8e7;
+      --red: #ff5b5b;
+      --teal: #45d6c3;
+      --paper: #fffdf6;
+      --shadow: 6px 6px 0 var(--ink);
+      --shadow-small: 4px 4px 0 var(--ink);
+      --line: 3px solid var(--ink);
+      --font: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--cream);
+      background-image: radial-gradient(#17151c16 1px, transparent 1px);
+      background-size: 15px 15px;
+      font-family: var(--font);
+      line-height: 1.5;
+    }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 4px dashed var(--red); outline-offset: 4px; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 11px; border: 2px solid var(--ink);
+      background: var(--teal); box-shadow: 3px 3px 0 var(--ink);
+      font-size: .75rem; font-weight: 1000; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: "✦"; }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+      min-height: 48px; padding: 11px 17px; border: var(--line); border-radius: 0;
+      background: var(--yellow); box-shadow: var(--shadow-small);
+      color: var(--ink); font-weight: 1000; text-align: center; text-decoration: none;
+      cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s;
+    }
+    .btn:hover { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn:active { transform: translate(4px, 4px); box-shadow: none; }
+    .btn-purple { background: var(--purple); color: white; }
+    .btn-light { background: var(--paper); }
+    .btn-red { background: var(--red); }
+
+    /* Navigation */
+    .nav-shell { position: sticky; z-index: 20; top: 0; border-bottom: var(--line); background: var(--cream); }
+    .nav {
+      min-height: 72px; display: flex; align-items: center; justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 9px; font-size: 1.1rem;
+      font-weight: 1000; letter-spacing: -.05em; text-decoration: none; white-space: nowrap;
+    }
+    .brand-mark {
+      display: grid; width: 39px; height: 39px; place-items: center;
+      border: 2px solid var(--ink); background: var(--yellow); box-shadow: 3px 3px 0 var(--ink);
+      font-size: 1.25rem; transform: rotate(-5deg);
+    }
+    .nav-links { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2.4vw, 29px); }
+    .nav-links a { font-size: .86rem; font-weight: 900; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .nav-links a:hover { color: #5a3fe0; }
+    .nav .btn { min-height: 42px; padding: 8px 13px; font-size: .82rem; white-space: nowrap; }
+    .menu-toggle { display: none; width: 43px; height: 42px; border: var(--line); background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); font-size: 1.2rem; cursor: pointer; }
+
+    /* Hero */
+    .hero { padding: clamp(44px, 8vw, 94px) 0 62px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: clamp(34px, 7vw, 80px); }
+    .hero h1 {
+      max-width: 720px; margin: 19px 0 15px; font-size: clamp(2.5rem, 6vw, 5.3rem);
+      font-weight: 1000; line-height: .96; letter-spacing: -.075em; text-transform: uppercase;
+    }
+    .hero h1 .highlight {
+      display: inline; padding: 0 .11em; color: var(--ink);
+      background: linear-gradient(transparent 35%, var(--yellow) 35%);
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    }
+    .hero-copy { max-width: 560px; margin: 22px 0 25px; font-size: clamp(1rem, 1.8vw, 1.13rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 15px; }
+    .live-count {
+      display: inline-flex; align-items: center; gap: 9px; margin-top: 27px;
+      padding: 8px 13px; border: 2px solid var(--ink); background: var(--paper); font-size: .86rem; font-weight: 900;
+    }
+    .live-dot { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; background: #4bcf71; box-shadow: 0 0 0 3px #4bcf7140; }
+    .hero-art {
+      position: relative; display: grid; min-height: 390px; place-items: center;
+      border: 4px solid var(--ink); background: var(--purple); box-shadow: 10px 10px 0 var(--ink);
+      transform: rotate(2deg);
+    }
+    .hero-art::before, .hero-art::after {
+      position: absolute; z-index: 0; content: ""; width: 100%; height: 100%;
+      border: 3px solid var(--ink); background: var(--teal); transform: translate(-12px, 12px); top: 0; left: 0;
+    }
+    .hero-art::after { background: var(--yellow); transform: translate(-23px, 23px); z-index: -1; }
+    .arcade-machine {
+      position: relative; z-index: 1; width: min(73%, 270px); padding: 20px 17px 17px;
+      border: 4px solid var(--ink); background: var(--red); box-shadow: 7px 7px 0 var(--ink);
+      text-align: center; transform: rotate(-2deg);
+    }
+    .machine-title { margin-bottom: 12px; font-weight: 1000; letter-spacing: .08em; }
+    .machine-screen { display: grid; min-height: 135px; place-items: center; border: 4px solid var(--ink); background: #27203b; color: var(--yellow); font-size: 3.3rem; text-shadow: 3px 3px var(--red); }
+    .machine-controls { display: flex; align-items: center; justify-content: center; gap: 21px; padding-top: 17px; }
+    .joystick { width: 18px; height: 31px; border: 4px solid var(--ink); border-radius: 12px; background: var(--teal); }
+    .machine-button { width: 22px; height: 22px; border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow); }
+    .art-spark { position: absolute; z-index: 2; font-size: 2.5rem; font-weight: 1000; }
+    .spark-one { top: 10%; right: 12%; color: var(--yellow); transform: rotate(13deg); }
+    .spark-two { bottom: 12%; left: 10%; color: var(--teal); transform: rotate(-12deg); }
+    .dodge-area { position: relative; width: 100%; height: 68px; margin-top: 17px; }
+    #dodgeButton { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); white-space: nowrap; }
+
+    /* Shared sections */
+    section.content-section { padding: 69px 0; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+    .section-heading h2 { margin: 12px 0 0; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1; letter-spacing: -.065em; text-transform: uppercase; }
+    .section-heading p { max-width: 380px; margin: 0; font-weight: 700; }
+    #games { background: var(--purple); border-block: var(--line); }
+    #games .eyebrow { background: var(--yellow); }
+    .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .game-card {
+      display: flex; flex-direction: column; min-width: 0; padding: 17px;
+      border: var(--line); background: var(--paper); box-shadow: var(--shadow);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .game-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--ink); }
+    .game-art {
+      display: grid; min-height: 135px; place-items: center; border: 3px solid var(--ink);
+      background: var(--yellow); font-size: 4rem;
+    }
+    .game-card:nth-child(2) .game-art { background: var(--teal); }
+    .game-card:nth-child(3) .game-art { background: #ffaaa0; }
+    .game-card:nth-child(4) .game-art { background: #c9b9ff; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 7px; margin-top: 14px; }
+    .badge { padding: 3px 8px; border: 2px solid var(--ink); background: var(--teal); font-size: .68rem; font-weight: 1000; text-transform: uppercase; }
+    .badge.hot { background: var(--red); }
+    .badge.new { background: var(--yellow); }
+    .rating { font-size: .78rem; font-weight: 900; white-space: nowrap; }
+    .game-card h3 { margin: 12px 0 6px; font-size: 1.18rem; line-height: 1.1; }
+    .game-card p { margin: 0 0 18px; font-size: .88rem; }
+    .game-card .btn { width: 100%; margin-top: auto; min-height: 43px; font-size: .87rem; }
+
+    #scores { background: var(--yellow); border-bottom: var(--line); }
+    .score-panel { display: grid; grid-template-columns: .8fr 1.2fr; gap: 30px; align-items: center; }
+    .score-intro h2 { margin: 13px 0; font-size: clamp(2.2rem, 5vw, 4rem); line-height: .96; letter-spacing: -.07em; text-transform: uppercase; }
+    .score-intro p { max-width: 350px; margin-bottom: 0; }
+    .score-list { display: grid; gap: 10px; }
+    .score-row { display: grid; grid-template-columns: 45px 1fr auto; align-items: center; gap: 12px; padding: 12px 15px; border: var(--line); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); font-weight: 900; }
+    .rank { display: grid; width: 35px; height: 35px; place-items: center; border: 2px solid var(--ink); background: var(--teal); }
+    .score-row:nth-child(2) .rank { background: #d3c7ff; }
+    .score-row:nth-child(3) .rank { background: #ffaaa0; }
+    .score-number { font-size: .9rem; }
+    #ideas { background: var(--teal); border-bottom: var(--line); }
+    .idea-box { display: flex; justify-content: space-between; align-items: center; gap: 25px; padding: clamp(22px, 5vw, 48px); border: 4px solid var(--ink); background: var(--cream); box-shadow: 9px 9px 0 var(--ink); }
+    .idea-box h2 { max-width: 600px; margin: 0 0 8px; font-size: clamp(2rem, 4vw, 3.4rem); line-height: .98; letter-spacing: -.07em; text-transform: uppercase; }
+    .idea-box p { max-width: 560px; margin: 0; }
+    #about { padding-bottom: 36px; }
+    .about-inner { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding-bottom: 29px; border-bottom: 2px solid var(--ink); }
+    .about-inner h2 { margin: 0 0 5px; font-size: 1.4rem; letter-spacing: -.04em; }
+    .about-inner p { margin: 0; max-width: 580px; }
+    .footer-note { padding-top: 17px; font-size: .78rem; font-weight: 800; text-align: center; }
+
+    /* Dialogs and mini-games */
+    dialog {
+      width: min(540px, calc(100% - 30px)); max-height: min(85vh, 760px); padding: 0;
+      border: 4px solid var(--ink); background: var(--cream); color: var(--ink); box-shadow: 10px 10px 0 #17151caa;
+    }
+    dialog::backdrop { background: #17151cbb; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: var(--line); background: var(--yellow); }
+    .dialog-head h2 { margin: 0; font-size: 1.2rem; line-height: 1.2; }
+    .close-dialog { width: 36px; height: 36px; border: 2px solid var(--ink); background: var(--paper); font-weight: 1000; cursor: pointer; }
+    .dialog-body { padding: 21px; }
+    .dialog-body p { margin-top: 0; }
+    .dialog-body label { display: block; margin: 14px 0 6px; font-weight: 900; }
+    .dialog-body input, .dialog-body textarea {
+      display: block; width: 100%; padding: 11px; border: 2px solid var(--ink); border-radius: 0; background: white;
+    }
+    .dialog-body textarea { min-height: 115px; resize: vertical; }
+    .dialog-body form .btn { width: 100%; margin-top: 17px; }
+    .game-stage { display: grid; min-height: 210px; place-items: center; padding: 15px; border: var(--line); background: white; text-align: center; }
+    .game-stage-content { width: 100%; }
+    .game-message { min-height: 28px; margin: 0 0 13px !important; font-weight: 900; }
+    .runaway-zone { position: relative; display: grid; min-height: 115px; place-items: center; border: 2px dashed #777; overflow: hidden; }
+    #runawayBtn { position: absolute; }
+    .khodam-result { margin: 9px 0; font-size: 1.3rem; font-weight: 1000; }
+    .flappy-canvas { display: block; width: min(100%, 400px); height: auto; margin: auto; border: var(--line); background: #b7f4e8; touch-action: manipulation; }
+    .hold-track { height: 24px; margin: 16px 0; border: 2px solid var(--ink); background: white; }
+    .hold-progress { width: 0; height: 100%; background: var(--teal); transition: width .08s linear; }
+    .hold-button { width: 100%; min-height: 57px; background: var(--red); touch-action: none; user-select: none; }
+    .toast { position: fixed; z-index: 50; right: 18px; bottom: 18px; max-width: min(360px, calc(100% - 36px)); padding: 13px 17px; border: var(--line); background: var(--yellow); box-shadow: var(--shadow-small); font-weight: 900; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr .78fr; gap: 35px; }
+      .hero-art { min-height: 330px; }
+      .game-grid { grid-template-columns: repeat(2, 1fr); }
+      .game-art { min-height: 150px; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 30px, 520px); }
+      .nav { min-height: 64px; }
+      .menu-toggle { display: block; margin-left: auto; }
+      .nav-links {
+        display: none; position: absolute; top: calc(100% + 3px); left: 0; right: 0;
+        align-items: stretch; padding: 15px; border-bottom: var(--line); background: var(--cream);
+      }
+      .nav-links.open { display: flex; flex-direction: column; }
+      .nav-links a { padding: 7px 3px; }
+      .nav .btn { padding-inline: 10px; font-size: .72rem; }
+      .hero { padding-top: 47px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 30px; }
+      .hero h1 { font-size: clamp(2.55rem, 12vw, 4rem); }
+      .hero-art { min-height: 300px; margin: 5px 12px 10px 0; }
+      .arcade-machine { width: min(67%, 240px); }
+      section.content-section { padding: 53px 0; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 14px; }
+      .game-grid { gap: 12px; }
+      .game-card { padding: 11px; box-shadow: 4px 4px 0 var(--ink); }
+      .game-art { min-height: 115px; font-size: 3rem; }
+      .game-card h3 { font-size: 1.02rem; }
+      .game-card p { font-size: .82rem; }
+      .badge { font-size: .6rem; padding: 2px 5px; }
+      .rating { font-size: .68rem; }
+      .score-panel { grid-template-columns: 1fr; gap: 25px; }
+      .idea-box { align-items: flex-start; flex-direction: column; }
+      .about-inner { align-items: flex-start; flex-direction: column; }
+      #dodgeButton { font-size: .75rem; padding-inline: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-shell">
+    <nav class="nav wrap" aria-label="Navigasi utama">
+      <a class="brand" href="#home" aria-label="Jemae Arcade, ke beranda"><span class="brand-mark" aria-hidden="true">🕹️</span> JEMAE ARCADE</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#games">Games</a>
+        <a href="#scores">Top Skor</a>
+        <a href="#ideas">Ide Kocak</a>
+        <a href="#about">Tentang</a>
+      </div>
+      <button class="btn btn-purple" id="randomGame">🎲 MAIN ACAK!</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Jemae Arcade Original</span>
+          <h1>GAME GABUT &amp; KOCAK <span class="highlight">BUAT KAUM KURANG HIBURAN</span></h1>
+          <p class="hero-copy">Kumpulan game buatan Jemae yang aneh, lucu, dan bikin emosi. Main langsung di browser!</p>
+          <div class="hero-actions">
+            <a class="btn btn-purple" href="#games">▶ MULAI MAIN SEKARANG!</a>
+            <button class="btn btn-light" id="openIdea">💡 Kirim Ide Game</button>
+          </div>
+          <div class="live-count"><span class="live-dot" aria-hidden="true"></span><span><strong>1,204</strong> Orang Sedang Gabut</span></div>
+          <div class="dodge-area" id="dodgeArea">
+            <button class="btn btn-red" id="dodgeButton">😈 KLIK AKU KALAU BISA</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Ilustrasi mesin arcade retro">
+          <span class="art-spark spark-one" aria-hidden="true">✦</span>
+          <span class="art-spark spark-two" aria-hidden="true">✹</span>
+          <div class="arcade-machine">
+            <div class="machine-title">JEMAE ARCADE</div>
+            <div class="machine-screen" aria-hidden="true">👾</div>
+            <div class="machine-controls" aria-hidden="true"><span class="joystick"></span><span class="machine-button"></span><span class="machine-button"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="games">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><span class="eyebrow">Pilih penderitaanmu</span><h2>Game Pilihan</h2></div>
+          <p>Gratis, nggak perlu install. Tapi soal menang, itu urusan kamu.</p>
+        </div>
+        <div class="game-grid">
+          <article class="game-card" data-game="kabur">
+            <div class="game-art" aria-hidden="true">🏃💨</div>
+            <div class="card-meta"><span class="badge hot">Lagi rame</span><span class="rating">⭐ 4.9</span></div>
+            <h3>Tombol Kabur</h3><p>Tangkap tombolnya. Kalau bisa, ya.</p>
+            <button class="btn btn-purple play-game">Main Sekarang <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="game-card" data-game="khodam">
+            <div class="game-art" aria-hidden="true">🔮🦎</div>
+            <div class="card-meta"><span class="badge new">Receh abis</span><span class="rating">⭐ 4.7</span></div>
+            <h3>Cek Khodam Receh</h3><p>Temukan penjaga spiritual yang paling nggak penting.</p>
+            <button class="btn btn-purple play-game">Main Sekarang <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="game-card" data-game="flappy">
+            <div class="game-art" aria-hidden="true">🩴🐦</div>
+            <div class="card-meta"><span class="badge">Bikin emosi</span><span class="rating">⭐ 4.8</span></div>
+            <h3>Flappy Sendal</h3><p>Terbangkan sendalmu melewati rintangan.</p>
+            <button class="btn btn-purple play-game">Main Sekarang <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="game-card" data-game="tahan">
+            <div class="game-art" aria-hidden="true">⏱️😵</div>
+            <div class="card-meta"><span class="badge new">Uji fokus</span><span class="rating">⭐ 4.6</span></div>
+            <h3>Tes Kesabaran: Tahan 10 Detik</h3><p>Tahan tombolnya. Jangan lepas. Jangan curang.</p>
+            <button class="btn btn-purple play-game">Main Sekarang <span aria-hidden="true">→</span></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="scores">
+      <div class="wrap score-panel">
+        <div class="score-intro"><span class="eyebrow">Hall of gabut</span><h2>Top Skor Minggu Ini</h2><p>Nama-nama yang terlalu niat untuk game yang harusnya nggak serius.</p></div>
+        <div class="score-list" aria-label="Papan skor contoh">
+          <div class="score-row"><span class="rank">1</span><span>Bang Jago (katanya)</span><span class="score-number">9.999 pts</span></div>
+          <div class="score-row"><span class="rank">2</span><span>Tim Rebahan</span><span class="score-number">8.420 pts</span></div>
+          <div class="score-row"><span class="rank">3</span><span>sendal_kiri</span><span class="score-number">7.001 pts</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="ideas">
+      <div class="wrap idea-box">
+        <div><h2>Punya ide game yang makin absurd?</h2><p>Kirim aja! Ide paling random mungkin jadi game berikutnya (dan nama kamu bisa ikut nongol).</p></div>
+        <button class="btn btn-purple" id="openIdeaBottom">✉ Kirim Ide Game</button>
+      </div>
+    </section>
+
+    <section class="content-section" id="about">
+      <div class="wrap">
+        <div class="about-inner">
+          <div><h2>JEMAE ARCADE</h2><p>Dibuat dengan gabut, dirawat dengan tawa. Main sewajarnya, ketawa sebebasnya.</p></div>
+          <a class="btn btn-light" href="#home">↑ Balik ke atas</a>
+        </div>
+        <div class="footer-note">© 2025 Jemae Arcade · Tidak ada sendal yang dirugikan (kayaknya).</div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="ideaDialog" aria-labelledby="ideaTitle">
+    <div class="dialog-head"><h2 id="ideaTitle">💡 Lempar Ide Absurdmu</h2><button class="close-dialog" data-close="ideaDialog" aria-label="Tutup">✕</button></div>
+    <div class="dialog-body">
+      <form id="ideaForm">
+        <p>Ide kamu disimpan? Belum ada servernya 😅 Tapi form ini siap buat dicoba.</p>
+        <label for="ideaName">Nama panggilan</label><input id="ideaName" name="name" maxlength="40" placeholder="Si paling gabut" required>
+        <label for="ideaText">Ide game kamu</label><textarea id="ideaText" name="idea" maxlength="500" placeholder="Contoh: kejar ayam pakai sendal..." required></textarea>
+        <button class="btn btn-purple" type="submit">Kirim ide 🚀</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="gameDialog" aria-labelledby="gameTitle">
+    <div class="dialog-head"><h2 id="gameTitle">Game</h2><button class="close-dialog" data-close="gameDialog" aria-label="Tutup">✕</button></div>
+    <div class="dialog-body" id="gameBody"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const gameDialog = $("#gameDialog");
+      const ideaDialog = $("#ideaDialog");
+      const gameBody = $("#gameBody");
+      const toast = $("#toast");
+      let toastTimer;
+      let cleanupGame = () => {};
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+      }
+
+      function openGame(key) {
+        cleanupGame();
+        const games = {
+          kabur: {
+            title: "🏃 Tombol Kabur",
+            html: `<p class="game-message">Tangkap tombolnya sebelum dia kabur lagi!</p><div class="game-stage"><div class="runaway-zone" id="runawayZone"><button class="btn btn-red" id="runawayBtn">Tangkap aku!</button></div></div>`
+          },
+          khodam: {
+            title: "🔮 Cek Khodam Receh",
+            html: `<p>Masukkan nama, lalu temukan penjaga spiritual recehmu.</p><label for="khodamName">Nama kamu</label><input id="khodamName" maxlength="40" placeholder="Ketik nama..." autocomplete="name"><button class="btn btn-purple" id="checkKhodam" style="width:100%;margin-top:12px">Cek khodam ✨</button><div class="game-stage" style="margin-top:15px"><div><p class="khodam-result" id="khodamResult">Khodammu menunggu...</p><span id="khodamDetail">Jangan bikin dia menunggu, ya.</span></div></div>`
+          },
+          flappy: {
+            title: "🩴 Flappy Sendal",
+            html: `<p class="game-message">Tap, klik, atau tekan spasi buat terbang. Hindari tiang!</p><div class="game-stage"><div class="game-stage-content"><canvas class="flappy-canvas" id="flappyCanvas" width="400" height="250" aria-label="Area permainan Flappy Sendal"></canvas><p class="game-message" id="flappyMessage">Tekan / tap untuk mulai!</p></div></div>`
+          },
+          tahan: {
+            title: "⏱️ Tes Kesabaran: Tahan 10 Detik",
+            html: `<p class="game-message">Tekan dan tahan tombol selama 10 detik. Lepas sedikit aja, ulang dari nol!</p><div class="game-stage"><div class="game-stage-content"><strong id="holdLabel">Siap?</strong><div class="hold-track"><div class="hold-progress" id="holdProgress"></div></div><button class="btn hold-button" id="holdButton">TEKAN &amp; TAHAN</button></div></div>`
+          }
+        };
+        const game = games[key];
+        if (!game) return;
+        $("#gameTitle").textContent = game.title;
+        gameBody.innerHTML = game.html;
+        gameDialog.showModal();
+        if (key === "kabur") startRunaway();
+        if (key === "khodam") startKhodam();
+        if (key === "flappy") startFlappy();
+        if (key === "tahan") startHold();
+      }
+
+      function startRunaway() {
+        const zone = $("#runawayZone");
+        const button = $("#runawayBtn");
+        const message = $(".game-message", gameBody);
+        let wins = 0;
+        const escape = () => {
+          const maxX = Math.max(0, zone.clientWidth - button.offsetWidth - 8);
+          const maxY = Math.max(0, zone.clientHeight - button.offsetHeight - 8);
+          button.style.left = `${Math.floor(Math.random() * maxX)}px`;
+          button.style.top = `${Math.floor(Math.random() * maxY)}px`;
+          button.style.transform = "none";
+        };
+        const dodge = () => { escape(); message.textContent = "Wkwk, meleset! Coba lagi!"; };
+        button.addEventListener("pointerenter", dodge);
+        button.addEventListener("click", () => {
+          wins += 1;
+          message.textContent = wins >= 3 ? "🏆 Kamu menang! (Atau tombolnya kasihan.)" : `Ketangkep! ${3 - wins} kali lagi buat menang.`;
+          if (wins >= 3) button.disabled = true;
+          else escape();
+        });
+        cleanupGame = () => button.removeEventListener("pointerenter", dodge);
+      }
+
+      function startKhodam() {
+        const names = ["Cicak Kos", "Sendal Jepit Kiri", "Kucing Tetangga", "Kipas Angin Nomor 2", "Kerupuk Melempem", "Bebek Pensiun", "Charger yang Harus Digoyang"];
+        const traits = ["setia menjaga Wi-Fi", "jago menghilangkan satu kaus kaki", "selalu muncul pas kamu lapar", "berisik tapi berhati lembut", "punya energi rebahan tak terbatas"];
+        $("#checkKhodam").addEventListener("click", () => {
+          const name = $("#khodamName").value.trim();
+          if (!name) { $("#khodamName").focus(); return; }
+          const hash = [...name].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+          $("#khodamResult").textContent = `Khodam ${name}: ${names[hash % names.length]}!`;
+          $("#khodamDetail").textContent = `Dia ${traits[(hash * 7) % traits.length]}. Jangan disuruh bayar kos.`;
+        });
+      }
+
+      function startFlappy() {
+        const canvas = $("#flappyCanvas");
+        const ctx = canvas.getContext("2d");
+        const message = $("#flappyMessage");
+        let birdY = 120, velocity = 0, pipes = [], score = 0, running = false, ended = false, frame;
+        const reset = () => {
+          birdY = 120; velocity = 0; pipes = [{ x: 430, gapY: 105 }, { x: 650, gapY: 155 }];
+          score = 0; ended = false; running = true; message.textContent = "Skor: 0 — semangat!";
+          cancelAnimationFrame(frame); draw();
+        };
+        const flap = () => {
+          if (ended) reset();
+          else if (!running) reset();
+          velocity = -5.3;
+        };
+        const draw = () => {
+          if (!gameDialog.open) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#b7f4e8"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#17151c";
+          for (const pipe of pipes) {
+            ctx.fillRect(pipe.x, 0, 42, pipe.gapY);
+            ctx.fillRect(pipe.x, pipe.gapY + 92, 42, canvas.height - pipe.gapY - 92);
+          }
+          ctx.font = "30px sans-serif"; ctx.fillText("🩴", 55, birdY + 10);
+          if (running) {
+            velocity += .24; birdY += velocity;
+            for (const pipe of pipes) {
+              pipe.x -= 2.4;
+              if (!pipe.passed && pipe.x + 42 < 55) { pipe.passed = true; score++; message.textContent = `Skor: ${score} — jangan jumawa!`; }
+              if (pipe.x < 85 && pipe.x + 42 > 40 && (birdY - 12 < pipe.gapY || birdY + 8 > pipe.gapY + 92)) ended = true;
+            }
+            if (pipes[0].x < -45) pipes.shift();
+            if (pipes[pipes.length - 1].x < 230) pipes.push({ x: 430, gapY: 65 + Math.random() * 110 });
+            if (birdY < 12 || birdY > canvas.height - 8) ended = true;
+            if (ended) { running = false; message.textContent = `Game over! Skor ${score}. Tap untuk coba lagi.`; }
+            else frame = requestAnimationFrame(draw);
+          }
+        };
+        const onKey = event => { if (event.code === "Space" && gameDialog.open) { event.preventDefault(); flap(); } };
+        canvas.addEventListener("pointerdown", flap);
+        document.addEventListener("keydown", onKey);
+        draw();
+        cleanupGame = () => { cancelAnimationFrame(frame); canvas.removeEventListener("pointerdown", flap); document.removeEventListener("keydown", onKey); };
+      }
+
+      function startHold() {
+        const button = $("#holdButton");
+        const progress = $("#holdProgress");
+        const label = $("#holdLabel");
+        let start = 0, raf = 0, complete = false;
+        const tick = now => {
+          const amount = Math.min(1, (now - start) / 10000);
+          progress.style.width = `${amount * 100}%`;
+          label.textContent = `${(10 - amount * 10).toFixed(1)} detik lagi...`;
+          if (amount >= 1) {
+            complete = true;
+            label.textContent = "🎉 Kamu berhasil! Kesabaranmu luar biasa.";
+            button.textContent = "MENANG!";
+            button.disabled = true;
+          } else raf = requestAnimationFrame(tick);
+        };
+        const begin = event => {
+          if (complete) return;
+          event.preventDefault();
+          if (start) return;
+          start = performance.now();
+          label.textContent = "Tahan terus, jangan lepas!";
+          raf = requestAnimationFrame(tick);
+        };
+        const release = () => {
+          if (!start || complete) return;
+          cancelAnimationFrame(raf);
+          start = 0;
+          progress.style.width = "0";
+          label.textContent = "Yah, lepas! Ulang dari awal 😈";
+        };
+        button.addEventListener("pointerdown", begin);
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("pointerleave", release);
+        cleanupGame = () => {
+          cancelAnimationFrame(raf);
+          button.removeEventListener("pointerdown", begin);
+          button.removeEventListener("pointerup", release);
+          button.removeEventListener("pointercancel", release);
+          button.removeEventListener("pointerleave", release);
+        };
+      }
+
+      $$(".play-game").forEach(button => button.addEventListener("click", () => openGame(button.closest(".game-card").dataset.game)));
+      $("#randomGame").addEventListener("click", () => {
+        const cards = $$(".game-card");
+        const chosen = cards[Math.floor(Math.random() * cards.length)];
+        openGame(chosen.dataset.game);
+      });
+
+      const openIdea = () => ideaDialog.showModal();
+      $("#openIdea").addEventListener("click", openIdea);
+      $("#openIdeaBottom").addEventListener("click", openIdea);
+      $("#ideaForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const name = $("#ideaName").value.trim();
+        if (!name || !$("#ideaText").value.trim()) return;
+        ideaDialog.close();
+        event.currentTarget.reset();
+        showToast(`Makasih, ${name}! Ide absurdmu udah masuk (di demo ini 😄).`);
+      });
+
+      $$("[data-close]").forEach(button => button.addEventListener("click", () => {
+        const dialog = document.getElementById(button.dataset.close);
+        if (dialog === gameDialog) cleanupGame();
+        dialog.close();
+      }));
+      gameDialog.addEventListener("close", () => { cleanupGame(); gameBody.replaceChildren(); });
+      [gameDialog, ideaDialog].forEach(dialog => dialog.addEventListener("click", event => {
+        if (event.target === dialog) {
+          if (dialog === gameDialog) cleanupGame();
+          dialog.close();
+        }
+      }));
+      $("#menuToggle").addEventListener("click", event => {
+        const expanded = event.currentTarget.getAttribute("aria-expanded") === "true";
+        event.currentTarget.setAttribute("aria-expanded", String(!expanded));
+        event.currentTarget.setAttribute("aria-label", expanded ? "Buka menu" : "Tutup menu");
+        $("#navLinks").classList.toggle("open", !expanded);
+      });
+      $$("#navLinks a").forEach(link => link.addEventListener("click", () => {
+        $("#navLinks").classList.remove("open");
+        $("#menuToggle").setAttribute("aria-expanded", "false");
+        $("#menuToggle").setAttribute("aria-label", "Buka menu");
+      }));
+
+      const dodgeArea = $("#dodgeArea");
+      const dodgeButton = $("#dodgeButton");
+      let dodges = 0;
+      const moveDodgeButton = () => {
+        dodges++;
+        const maxX = Math.max(0, dodgeArea.clientWidth - dodgeButton.offsetWidth);
+        const maxY = Math.max(0, dodgeArea.clientHeight - dodgeButton.offsetHeight);
+        dodgeButton.style.left = `${Math.random() * maxX}px`;
+        dodgeButton.style.top = `${Math.random() * maxY}px`;
+        dodgeButton.style.transform = "none";
+        if (dodges >= 5) dodgeButton.textContent = "😂 HAHA, MASIH COBA?";
+      };
+      dodgeButton.addEventListener("pointerenter", moveDodgeButton);
+      dodgeButton.addEventListener("pointerdown", event => { event.preventDefault(); moveDodgeButton(); });
+      dodgeButton.addEventListener("click", event => { event.preventDefault(); moveDodgeButton(); });
+    })();
+  </script>
+</body>
+</html>
